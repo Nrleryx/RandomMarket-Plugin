@@ -1,0 +1,8 @@
+com\randommarket\commands\RandomMarketCommand.class
+com\randommarket\gui\MarketGUI.class
+com\randommarket\RandomMarketPlugin.class
+com\randommarket\config\ConfigManager.class
+com\randommarket\market\MarketItem.class
+com\randommarket\config\ConfigManager$ItemConfig.class
+com\randommarket\market\MarketManager$1.class
+com\randommarket\market\MarketManager.class

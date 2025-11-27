@@ -7,9 +7,11 @@ description: Random Market Plugin with GUI
 
 commands:
   randommarket:
-    description: Opens the random market GUI
-    aliases: [rmarket, rmarket]
+    description: Random Market komutu
+    aliases: [rmarket, rm]
+    usage: |
+      /randommarket             Market GUI açar
+      /randommarket reload      Plugin yeniden yükler
 
 depend:
   - Vault
-

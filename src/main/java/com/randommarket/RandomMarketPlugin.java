@@ -18,29 +18,23 @@ public class RandomMarketPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
-
-        // Config yükle
         configManager = new ConfigManager(this);
 
-        // Vault kontrolü
         if (!setupEconomy()) {
-            getLogger().warning(configManager.getPrefix() + "Vault veya ekonomi eklentisi bulunamadı, ekonomi devre dışı.");
-            // Devre dışı bırakmak yerine çalışmaya devam etsin
+            getLogger().warning(configManager.getPrefix() + "Vault or economy plugin not found! Economy disabled.");
         }
 
-        // Market Manager'ı başlat
         marketManager = new MarketManager(this);
         marketManager.startPriceUpdateTask();
 
-        // Komutları kaydet
         if (getCommand("randommarket") != null) {
             getCommand("randommarket").setExecutor(new RandomMarketCommand(this));
+        } else {
+            getLogger().severe("randommarket command not found in plugin.yml!");
         }
 
-        // Event listener'ları kaydet
         getServer().getPluginManager().registerEvents(new MarketGUI(), this);
-
-        getLogger().info(configManager.getPrefix() + "Plugin başarıyla yüklendi!");
+        getLogger().info(configManager.getPrefix() + "Plugin loaded successfully!");
     }
 
     @Override
@@ -48,23 +42,31 @@ public class RandomMarketPlugin extends JavaPlugin {
         if (marketManager != null) {
             marketManager.stopPriceUpdateTask();
         }
-        getLogger().info("RandomMarket plugin kapatıldı!");
+        getLogger().info("RandomMarket disabled.");
+    }
+
+    public void reloadPlugin() {
+        configManager.loadConfig();
+
+        if (marketManager != null) {
+            marketManager.stopPriceUpdateTask();
+            marketManager.startPriceUpdateTask();
+        }
+
+        getLogger().info(configManager.getPrefix() + "Reload completed!");
     }
 
     private boolean setupEconomy() {
         if (getServer().getPluginManager().getPlugin("Vault") == null) {
-            getLogger().warning("Vault bulunamadı, ancak plugin çalışmaya devam ediyor (ekonomi devre dışı).");
-            return true; // Vault yoksa bile plugin kapanmasın
+            return false;
         }
 
-        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
-        if (rsp == null) {
-            getLogger().warning("Ekonomi sağlayıcısı bulunamadı, ekonomi işlemleri devre dışı.");
-            return true; // Ekonomi plugin yoksa da kapanmasın
+        RegisteredServiceProvider<Economy> provider = getServer().getServicesManager().getRegistration(Economy.class);
+        if (provider == null) {
+            return false;
         }
 
-        economy = rsp.getProvider();
-        getLogger().info("Vault ekonomisi başarıyla bağlandı: " + economy.getName());
+        economy = provider.getProvider();
         return true;
     }
 
@@ -83,4 +85,4 @@ public class RandomMarketPlugin extends JavaPlugin {
     public ConfigManager getConfigManager() {
         return configManager;
     }
-}git init
+}

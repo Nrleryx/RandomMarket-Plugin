@@ -5,15 +5,15 @@ prefix: "&6[&eRandomMarket&6] &r"
 
 # Market Ayarları
 market:
-  # Güncelleme süresi (dakika)
+  # Güncelleme süresi (dakika bakımından haberin olsun)
   update-interval: 5
   
-  # Fiyat aralıkları
+  # Fiyat minimum maximum sen değiştirebilirsin.
   price:
     min: 10.0
     max: 1000.0
   
-  # Eşya listesi (her slot için rastgele seçilecek)
+  # Eşya listesi (her slot için rastgele seçilecek yine sen değiştirebilirsin.)
   items:
     - material: DIAMOND
       display-name: "&bElmas"
@@ -46,7 +46,7 @@ market:
       max-amount: 3
       base-price: 500.0
     - material: ENCHANTED_GOLDEN_APPLE
-      display-name: "&6Altın Elma"
+      display-name: "&6Büyülü Altın Elma"
       min-amount: 1
       max-amount: 5
       base-price: 200.0
@@ -55,4 +55,373 @@ market:
       min-amount: 1
       max-amount: 2
       base-price: 800.0
+
+    # --- Madenler & Değerli Taşlar ---
+    - material: LAPIS_LAZULI
+      display-name: "&9Lapis"
+      min-amount: 8
+      max-amount: 32
+      base-price: 10.0
+    - material: REDSTONE
+      display-name: "&cKızıltaş"
+      min-amount: 16
+      max-amount: 64
+      base-price: 8.0
+    - material: COPPER_INGOT
+      display-name: "&6Bakır Külçe"
+      min-amount: 10
+      max-amount: 32
+      base-price: 7.0
+    - material: QUARTZ
+      display-name: "&fNether Kuvarsı"
+      min-amount: 8
+      max-amount: 32
+      base-price: 12.0
+    - material: AMETHYST_SHARD
+      display-name: "&dAmetist Parçası"
+      min-amount: 4
+      max-amount: 16
+      base-price: 20.0
+    - material: OBSIDIAN
+      display-name: "&5Obsidyen"
+      min-amount: 4
+      max-amount: 16
+      base-price: 25.0
+
+    # --- Bloklar ---
+    - material: OAK_LOG
+      display-name: "&6Meşe Kütüğü"
+      min-amount: 16
+      max-amount: 64
+      base-price: 5.0
+    - material: BIRCH_LOG
+      display-name: "&fHuş Kütüğü"
+      min-amount: 16
+      max-amount: 64
+      base-price: 5.0
+    - material: SPRUCE_LOG
+      display-name: "&8Ladin Kütüğü"
+      min-amount: 16
+      max-amount: 64
+      base-price: 5.0
+    - material: DARK_OAK_LOG
+      display-name: "&6Koyu Meşe Kütüğü"
+      min-amount: 16
+      max-amount: 64
+      base-price: 6.0
+    - material: MANGROVE_LOG
+      display-name: "&cMangrov Kütüğü"
+      min-amount: 16
+      max-amount: 64
+      base-price: 6.0
+    - material: STONE
+      display-name: "&7Taş"
+      min-amount: 32
+      max-amount: 64
+      base-price: 3.0
+    - material: COBBLESTONE
+      display-name: "&7Kırıktaş"
+      min-amount: 32
+      max-amount: 64
+      base-price: 2.0
+    - material: DEEPSLATE
+      display-name: "&8Derintaş"
+      min-amount: 32
+      max-amount: 64
+      base-price: 3.0
+    - material: SAND
+      display-name: "&eKum"
+      min-amount: 32
+      max-amount: 64
+      base-price: 4.0
+    - material: GRAVEL
+      display-name: "&7Çakıl"
+      min-amount: 32
+      max-amount: 64
+      base-price: 4.0
+    - material: CLAY_BALL
+      display-name: "&fKil"
+      min-amount: 16
+      max-amount: 64
+      base-price: 7.0
+    - material: GLASS
+      display-name: "&fCam"
+      min-amount: 16
+      max-amount: 32
+      base-price: 6.0
+
+    # --- Mob Dropları ---
+    - material: STRING
+      display-name: "&fİp"
+      min-amount: 8
+      max-amount: 32
+      base-price: 8.0
+    - material: FEATHER
+      display-name: "&fTüy"
+      min-amount: 8
+      max-amount: 32
+      base-price: 5.0
+    - material: GUNPOWDER
+      display-name: "&8Barut"
+      min-amount: 4
+      max-amount: 16
+      base-price: 20.0
+    - material: BONE
+      display-name: "&fKemik"
+      min-amount: 8
+      max-amount: 32
+      base-price: 6.0
+    - material: ROTTEN_FLESH
+      display-name: "&6Çürük Et"
+      min-amount: 8
+      max-amount: 64
+      base-price: 2.0
+    - material: SPIDER_EYE
+      display-name: "&4Örümcek Gözü"
+      min-amount: 2
+      max-amount: 8
+      base-price: 15.0
+    - material: ENDER_PEARL
+      display-name: "&5Ender İncisi"
+      min-amount: 1
+      max-amount: 6
+      base-price: 40.0
+    - material: BLAZE_ROD
+      display-name: "&6Alev Çubuğu"
+      min-amount: 1
+      max-amount: 8
+      base-price: 45.0
+    - material: GHAST_TEAR
+      display-name: "&fGhast Gözyaşı"
+      min-amount: 1
+      max-amount: 4
+      base-price: 90.0
+    - material: MAGMA_CREAM
+      display-name: "&6Magma Kremi"
+      min-amount: 1
+      max-amount: 8
+      base-price: 25.0
+    - material: SLIME_BALL
+      display-name: "&aSlime Topu"
+      min-amount: 2
+      max-amount: 16
+      base-price: 15.0
+
+    # --- Tarım & Bitkiler ---
+    - material: WHEAT
+      display-name: "&eBuğday"
+      min-amount: 8
+      max-amount: 32
+      base-price: 4.0
+    - material: CARROT
+      display-name: "&6Havuç"
+      min-amount: 8
+      max-amount: 32
+      base-price: 4.0
+    - material: POTATO
+      display-name: "&ePatates"
+      min-amount: 8
+      max-amount: 32
+      base-price: 4.0
+    - material: BEETROOT
+      display-name: "&cPancar"
+      min-amount: 8
+      max-amount: 32
+      base-price: 3.0
+    - material: SUGAR_CANE
+      display-name: "&aŞeker Kamışı"
+      min-amount: 8
+      max-amount: 32
+      base-price: 6.0
+    - material: CACTUS
+      display-name: "&aKaktüs"
+      min-amount: 8
+      max-amount: 32
+      base-price: 5.0
+    - material: MELON
+      display-name: "&aKarpuz"
+      min-amount: 8
+      max-amount: 32
+      base-price: 5.0
+    - material: PUMPKIN
+      display-name: "&6Balkabağı"
+      min-amount: 4
+      max-amount: 16
+      base-price: 8.0
+    - material: NETHER_WART
+      display-name: "&cNether Mantarı"
+      min-amount: 4
+      max-amount: 16
+      base-price: 20.0
+    - material: BROWN_MUSHROOM
+      display-name: "&6Kahverengi Mantar"
+      min-amount: 4
+      max-amount: 16
+      base-price: 6.0
+    - material: RED_MUSHROOM
+      display-name: "&cKırmızı Mantar"
+      min-amount: 4
+      max-amount: 16
+      base-price: 6.0
+
+    # --- Yiyecekler ---
+    - material: BREAD
+      display-name: "&eEkmek"
+      min-amount: 4
+      max-amount: 16
+      base-price: 8.0
+    - material: COOKED_BEEF
+      display-name: "&cPişmiş Biftek"
+      min-amount: 4
+      max-amount: 16
+      base-price: 10.0
+    - material: COOKED_CHICKEN
+      display-name: "&ePişmiş Tavuk"
+      min-amount: 4
+      max-amount: 16
+      base-price: 9.0
+    - material: COOKED_PORKCHOP
+      display-name: "&dPişmiş Domuz Eti"
+      min-amount: 4
+      max-amount: 16
+      base-price: 10.0
+    - material: GOLDEN_CARROT
+      display-name: "&6Altın Havuç"
+      min-amount: 1
+      max-amount: 8
+      base-price: 25.0
+
+    # --- Aletler & Zırhlar ---
+    - material: DIAMOND_SWORD
+      display-name: "&bElmas Kılıç"
+      min-amount: 1
+      max-amount: 1
+      base-price: 150.0
+    - material: DIAMOND_PICKAXE
+      display-name: "&bElmas Kazma"
+      min-amount: 1
+      max-amount: 1
+      base-price: 200.0
+    - material: DIAMOND_AXE
+      display-name: "&bElmas Baltası"
+      min-amount: 1
+      max-amount: 1
+      base-price: 180.0
+    - material: DIAMOND_HELMET
+      display-name: "&bElmas Kask"
+      min-amount: 1
+      max-amount: 1
+      base-price: 160.0
+    - material: DIAMOND_CHESTPLATE
+      display-name: "&bElmas Göğüslük"
+      min-amount: 1
+      max-amount: 1
+      base-price: 300.0
+    - material: DIAMOND_LEGGINGS
+      display-name: "&bElmas Pantolon"
+      min-amount: 1
+      max-amount: 1
+      base-price: 240.0
+    - material: DIAMOND_BOOTS
+      display-name: "&bElmas Bot"
+      min-amount: 1
+      max-amount: 1
+      base-price: 150.0
+
+    - material: NETHERITE_SWORD
+      display-name: "&5Netherite Kılıç"
+      min-amount: 1
+      max-amount: 1
+      base-price: 350.0
+    - material: NETHERITE_PICKAXE
+      display-name: "&5Netherite Kazma"
+      min-amount: 1
+      max-amount: 1
+      base-price: 400.0
+
+    # --- Potions & Büyü Eşyaları ---
+    - material: ENCHANTED_BOOK
+      display-name: "&dBüyülü Kitap"
+      min-amount: 1
+      max-amount: 8
+      base-price: 120.0
+    - material: EXPERIENCE_BOTTLE
+      display-name: "&aXP Şişesi"
+      min-amount: 4
+      max-amount: 16
+      base-price: 30.0
+    - material: BREWING_STAND
+      display-name: "&6İksir Standı"
+      min-amount: 1
+      max-amount: 3
+      base-price: 40.0
+    - material: CAULDRON
+      display-name: "&7Kazan"
+      min-amount: 1
+      max-amount: 3
+      base-price: 20.0
+    - material: BLAZE_POWDER
+      display-name: "&6Alev Tozu"
+      min-amount: 1
+      max-amount: 8
+      base-price: 20.0
+
+    # --- Redstone Eşyaları ---
+    - material: PISTON
+      display-name: "&7Piston"
+      min-amount: 1
+      max-amount: 8
+      base-price: 25.0
+    - material: STICKY_PISTON
+      display-name: "&aYapışkan Piston"
+      min-amount: 1
+      max-amount: 6
+      base-price: 35.0
+    - material: HOPPER
+      display-name: "&7Huni"
+      min-amount: 1
+      max-amount: 8
+      base-price: 40.0
+    - material: REDSTONE_TORCH
+      display-name: "&cKızıltaş Meşalesi"
+      min-amount: 4
+      max-amount: 16
+      base-price: 10.0
+    - material: REPEATER
+      display-name: "&cTekrarlayıcı"
+      min-amount: 1
+      max-amount: 8
+      base-price: 20.0
+    - material: COMPARATOR
+      display-name: "&cKarşılaştırıcı"
+      min-amount: 1
+      max-amount: 6
+      base-price: 25.0
+
+    # --- Diğer ---
+    - material: BOOK
+      display-name: "&fKitap"
+      min-amount: 4
+      max-amount: 16
+      base-price: 12.0
+    - material: PAPER
+      display-name: "&fKağıt"
+      min-amount: 8
+      max-amount: 32
+      base-price: 6.0
+    - material: TNT
+      display-name: "&cTNT"
+      min-amount: 1
+      max-amount: 8
+      base-price: 50.0
+    - material: NAME_TAG
+      display-name: "&bİsim Etiketi"
+      min-amount: 1
+      max-amount: 4
+      base-price: 35.0
+    - material: SADDLE
+      display-name: "&6Eyer"
+      min-amount: 1
+      max-amount: 3
+      base-price: 45.0
 

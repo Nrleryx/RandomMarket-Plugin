@@ -18,9 +18,15 @@ public class RandomMarketCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String prefix = plugin.getConfigManager().getPrefix();
-        
+
+        if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
+            plugin.reloadPlugin();
+            sender.sendMessage(prefix + "§aPlugin reloaded successfully!");
+            return true;
+        }
+
         if (!(sender instanceof Player)) {
-            sender.sendMessage(prefix + "§cBu komut sadece oyuncular tarafından kullanılabilir!");
+            sender.sendMessage(prefix + "§cThis command can only be used by players!");
             return true;
         }
 
@@ -29,4 +35,3 @@ public class RandomMarketCommand implements CommandExecutor {
         return true;
     }
 }
-

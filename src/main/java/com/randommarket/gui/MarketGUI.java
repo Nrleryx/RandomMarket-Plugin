@@ -1,6 +1,7 @@
 package com.randommarket.gui;
 
 import com.randommarket.RandomMarketPlugin;
+import com.randommarket.config.ConfigManager;
 import com.randommarket.market.MarketItem;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
@@ -18,44 +19,58 @@ import java.util.List;
 
 public class MarketGUI implements Listener {
 
-    private static final String GUI_TITLE = "§6§lRandom Market";
-    private static final int GUI_SIZE = 27;
-
     public static void openGUI(Player player) {
         RandomMarketPlugin plugin = RandomMarketPlugin.getInstance();
-        Inventory gui = Bukkit.createInventory(null, GUI_SIZE, GUI_TITLE);
+        ConfigManager config = plugin.getConfigManager();
+        
+        String guiTitle = config.getGuiTitle();
+        int guiSize = config.getGuiSize();
+        Material fillerItem = config.getFillerItem();
+        List<Integer> guiSlots = config.getGuiSlots();
+        
+        Inventory gui = Bukkit.createInventory(null, guiSize, guiTitle);
 
-        // Boş slotları cam ile doldur
-        ItemStack glass = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+        ItemStack glass = new ItemStack(fillerItem);
         ItemMeta glassMeta = glass.getItemMeta();
-        glassMeta.setDisplayName(" ");
-        glass.setItemMeta(glassMeta);
+        if (glassMeta != null) {
+            glassMeta.setDisplayName(" ");
+            glass.setItemMeta(glassMeta);
+        }
 
-        for (int i = 0; i < GUI_SIZE; i++) {
+        for (int i = 0; i < guiSize; i++) {
             gui.setItem(i, glass);
         }
 
-        // Market eşyalarını yerleştir (10, 13, 16 slotlarına)
         List<MarketItem> items = plugin.getMarketManager().getMarketItems();
-        int[] slots = {10, 13, 16};
+        Economy economy = plugin.getEconomy();
+        String currencyName = economy != null ? economy.currencyNamePlural() : "";
 
-        for (int i = 0; i < items.size() && i < slots.length; i++) {
+        for (int i = 0; i < items.size() && i < guiSlots.size(); i++) {
             MarketItem marketItem = items.get(i);
             ItemStack item = marketItem.toItemStack();
             ItemMeta meta = item.getItemMeta();
 
             if (meta != null) {
                 meta.setDisplayName(marketItem.getDisplayName());
+
                 List<String> lore = new ArrayList<>();
                 lore.add("§7─────────────────");
-                lore.add("§eFiyat: §6" + marketItem.getPrice() + " §7" + plugin.getEconomy().currencyNamePlural());
+                lore.add("§7Amount: §e" + marketItem.getAmount());
+                
+                double totalPrice = marketItem.getPrice();
+                double unitPrice = totalPrice / marketItem.getAmount();
+                unitPrice = Math.round(unitPrice * 100.0) / 100.0;
+                
+                lore.add("§7Unit Price: §6" + unitPrice + " §7" + currencyName);
+                lore.add("§eTotal Price: §6" + totalPrice + " §7" + currencyName);
                 lore.add("§7─────────────────");
-                lore.add("§aSol tıkla satın al!");
+                lore.add("§a➤ Click to purchase!");
                 meta.setLore(lore);
+
                 item.setItemMeta(meta);
             }
 
-            gui.setItem(slots[i], item);
+            gui.setItem(guiSlots.get(i), item);
         }
 
         player.openInventory(gui);
@@ -63,65 +78,56 @@ public class MarketGUI implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!event.getView().getTitle().equals(GUI_TITLE)) {
-            return;
-        }
-
+        RandomMarketPlugin plugin = RandomMarketPlugin.getInstance();
+        ConfigManager config = plugin.getConfigManager();
+        
+        if (!event.getView().getTitle().equals(config.getGuiTitle())) return;
         event.setCancelled(true);
 
-        if (!(event.getWhoClicked() instanceof Player)) {
-            return;
-        }
+        if (event.getClickedInventory() == null || event.getClickedInventory() != event.getView().getTopInventory()) return;
+
+        if (!(event.getWhoClicked() instanceof Player)) return;
 
         Player player = (Player) event.getWhoClicked();
         ItemStack clickedItem = event.getCurrentItem();
 
-        if (clickedItem == null || clickedItem.getType() == Material.AIR) {
-            return;
-        }
+        if (clickedItem == null || clickedItem.getType() == Material.AIR) return;
 
-        // Cam panelleri kontrol et
-        if (clickedItem.getType() == Material.GRAY_STAINED_GLASS_PANE) {
-            return;
-        }
+        Material fillerItem = config.getFillerItem();
+        if (clickedItem.getType() == fillerItem) return;
 
-        RandomMarketPlugin plugin = RandomMarketPlugin.getInstance();
         Economy economy = plugin.getEconomy();
-
-        // Tıklanan eşyayı bul
-        Material clickedMaterial = clickedItem.getType();
-        MarketItem marketItem = null;
-
-        for (MarketItem item : plugin.getMarketManager().getMarketItems()) {
-            if (item.getMaterial() == clickedMaterial) {
-                marketItem = item;
-                break;
-            }
-        }
-
-        if (marketItem == null) {
-            return;
-        }
-
-        // Para kontrolü
-        double price = marketItem.getPrice();
-        String prefix = plugin.getConfigManager().getPrefix();
-        
-        if (!economy.has(player, price)) {
-            player.sendMessage(prefix + "§cYeterli paranız yok! Gerekli: §6" + price + " §7" + economy.currencyNamePlural());
+        if (economy == null) {
+            player.sendMessage(config.getPrefix() + "§cEconomy system not found!");
             player.closeInventory();
             return;
         }
 
-        // Para çek
+        int clickedSlot = event.getSlot();
+        List<Integer> guiSlots = config.getGuiSlots();
+        
+        if (!guiSlots.contains(clickedSlot)) return;
+
+        int slotIndex = guiSlots.indexOf(clickedSlot);
+        List<MarketItem> marketItems = plugin.getMarketManager().getMarketItems();
+        
+        if (slotIndex < 0 || slotIndex >= marketItems.size()) return;
+
+        MarketItem marketItem = marketItems.get(slotIndex);
+        double price = marketItem.getPrice();
+        String prefix = config.getPrefix();
+
+        if (!economy.has(player, price)) {
+            player.sendMessage(prefix + "§cInsufficient funds! Required: §6" + price + " §7" + economy.currencyNamePlural());
+            player.closeInventory();
+            return;
+        }
+
         economy.withdrawPlayer(player, price);
 
-        // Eşyayı ver
         ItemStack itemToGive = marketItem.toItemStack();
         player.getInventory().addItem(itemToGive);
-
-        player.sendMessage(prefix + "§a" + marketItem.getDisplayName() + " §7satın aldınız! Fiyat: §6" + price + " §7" + economy.currencyNamePlural());
+        player.sendMessage(prefix + "§a" + marketItem.getDisplayName() + " §7purchased! Price: §6" + price);
         player.closeInventory();
     }
 }
-

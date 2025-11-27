@@ -2,6 +2,8 @@ package com.randommarket.market;
 
 import com.randommarket.RandomMarketPlugin;
 import com.randommarket.config.ConfigManager;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -13,8 +15,9 @@ public class MarketManager {
 
     private final RandomMarketPlugin plugin;
     private final ConfigManager configManager;
-    private final List<MarketItem> marketItems; // 3 slot için
+    private final List<MarketItem> marketItems;
     private final Random random;
+
     private BukkitTask priceUpdateTask;
 
     public MarketManager(RandomMarketPlugin plugin) {
@@ -22,72 +25,94 @@ public class MarketManager {
         this.configManager = plugin.getConfigManager();
         this.marketItems = new ArrayList<>();
         this.random = new Random();
-        initializeMarketItems();
-    }
 
-    private void initializeMarketItems() {
-        // 3 slot için rastgele eşyalar seç
         updateMarketItems();
     }
 
     public void startPriceUpdateTask() {
-        int intervalMinutes = configManager.getUpdateInterval();
-        long intervalTicks = intervalMinutes * 60 * 20; // dakika * saniye * tick
-        
+        int minutes = configManager.getUpdateInterval();
+        long ticks = minutes * 60L * 20L;
+
         priceUpdateTask = new BukkitRunnable() {
             @Override
             public void run() {
                 updateMarketItems();
             }
-        }.runTaskTimer(plugin, intervalTicks, intervalTicks);
+        }.runTaskTimer(plugin, ticks, ticks);
     }
 
     public void stopPriceUpdateTask() {
         if (priceUpdateTask != null) {
             priceUpdateTask.cancel();
+            priceUpdateTask = null;
         }
     }
 
     private void updateMarketItems() {
         marketItems.clear();
-        
-        // 3 slot için rastgele eşyalar seç
+
+        List<ConfigManager.ItemConfig> items = new ArrayList<>(configManager.getAvailableItems());
+
         for (int i = 0; i < 3; i++) {
-            ConfigManager.ItemConfig itemConfig = configManager.getRandomItem(random);
-            if (itemConfig != null) {
-                // Rastgele miktar seç
-                int amount = itemConfig.getMinAmount() + 
-                    random.nextInt(itemConfig.getMaxAmount() - itemConfig.getMinAmount() + 1);
-                
-                // Rastgele fiyat hesapla (base price'un %50-150'i arası)
-                double basePrice = itemConfig.getBasePrice();
-                double minPrice = basePrice * 0.5;
-                double maxPrice = basePrice * 1.5;
-                double price = minPrice + (maxPrice - minPrice) * random.nextDouble();
-                price = Math.round(price * 100.0) / 100.0;
-                
-                // Config'deki min-max fiyat aralığına göre sınırla
-                if (price < configManager.getMinPrice()) {
-                    price = configManager.getMinPrice();
-                }
-                if (price > configManager.getMaxPrice()) {
-                    price = configManager.getMaxPrice();
-                }
-                
-                marketItems.add(new MarketItem(
-                    itemConfig.getMaterial(),
+            if (items.isEmpty()) break;
+
+            int index = random.nextInt(items.size());
+            ConfigManager.ItemConfig item = items.remove(index);
+
+            int amount = item.getMinAmount() +
+                    random.nextInt(item.getMaxAmount() - item.getMinAmount() + 1);
+
+            double basePrice = item.getBasePrice();
+            
+            double unitPriceMultiplier = calculateUnitPriceByQuantity(amount, item.getMinAmount(), item.getMaxAmount());
+            
+            double unitPrice = basePrice * unitPriceMultiplier;
+            
+            double totalPrice = unitPrice * amount;
+            
+            totalPrice = Math.round(totalPrice * 100.0) / 100.0;
+
+            totalPrice = Math.max(totalPrice, configManager.getMinPrice());
+            totalPrice = Math.min(totalPrice, configManager.getMaxPrice());
+
+            marketItems.add(new MarketItem(
+                    item.getMaterial(),
                     amount,
-                    price,
-                    itemConfig.getDisplayName()
-                ));
-            }
+                    totalPrice,
+                    item.getDisplayName()
+            ));
+        }
+
+        plugin.getLogger().info(configManager.getPrefix() + "§aMarket items updated!");
+        sendMarketUpdateAnnouncement();
+    }
+
+    private double calculateUnitPriceByQuantity(int amount, int minAmount, int maxAmount) {
+        double baseVariation = 0.5 + (random.nextDouble() * 1.0);
+        
+        if (maxAmount <= minAmount) {
+            return baseVariation;
         }
         
-        plugin.getLogger().info(configManager.getPrefix() + "§aMarket eşyaları güncellendi!");
+        double quantityRatio = (double) (amount - minAmount) / (maxAmount - minAmount);
+        
+        double discount = quantityRatio * 0.4;
+        
+        double finalMultiplier = baseVariation * (1.0 - discount);
+        
+        return Math.max(0.3, finalMultiplier);
+    }
+
+    private void sendMarketUpdateAnnouncement() {
+        String prefix = configManager.getPrefix();
+        String message = prefix + "§6§l[Market Updated!] §r§7New items available! Use §e/randommarket §7to open the market!";
+        
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.sendMessage(message);
+        }
     }
 
     public List<MarketItem> getMarketItems() {
-        return marketItems;
+        return new ArrayList<>(marketItems);
     }
 }
-
